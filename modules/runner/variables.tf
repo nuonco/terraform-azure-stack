@@ -70,12 +70,22 @@ variable "runner_init_script_url" {
   type        = string
   default     = ""
   description = "Runner init script to download and run instead of the built-in bootstrap. A #sha256=<hex> fragment is the pinned checksum when runner_init_script_checksum is empty."
+
+  validation {
+    condition     = var.runner_init_script_url == "" || can(regex("^[^'#[:space:][:cntrl:]]+(#sha256=[a-f0-9]{64})?$", var.runner_init_script_url))
+    error_message = "runner_init_script_url must not contain quotes, whitespace, or control characters, and any #sha256= fragment must be a 64-character lowercase hex digest."
+  }
 }
 
 variable "runner_init_script_checksum" {
   type        = string
   default     = ""
   description = "sha256 hex digest of runner_init_script_url. Empty keeps the built-in bootstrap."
+
+  validation {
+    condition     = can(regex("^([a-f0-9]{64})?$", var.runner_init_script_checksum))
+    error_message = "runner_init_script_checksum must be empty or a 64-character lowercase hex digest."
+  }
 }
 
 variable "admin_ssh_public_key" {
